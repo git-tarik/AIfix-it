@@ -33,11 +33,7 @@
   <div class="provider-section">
     <div class="section-title">OpenAI Configuration</div>
     <label>Model</label>
-    <select id="openai-model">
-      <option value="gpt-4.1">GPT-4.1</option>
-      <option value="gpt-4.1-mini">GPT-4.1 Mini</option>
-      <option value="gpt-4.1-nano">GPT-4.1 Nano</option>
-    </select>
+    <select id="openai-model"></select>
 
     <label>API Key</label>
     <input id="openai-key" type="password" placeholder="sk-…" />
@@ -47,13 +43,7 @@
   <div class="provider-section">
     <div class="section-title">Gemini Configuration</div>
     <label>Model</label>
-    <select id="gemini-model">
-      <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
-      <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
-      <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite</option>
-      <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
-      <option value="gemini-2.0-flash-lite">Gemini 2.0 Flash-Lite</option>
-    </select>
+    <select id="gemini-model"></select>
 
     <label>API Key</label>
     <input id="gemini-key" type="password" placeholder="AIza…" />
@@ -62,6 +52,6 @@
   <button id="save">Save</button>
   <div id="ok"></div>
 
-  <script src="popup.js"></script>
+  <script type="module" src="popup.js"></script>
 </body>
 </html>

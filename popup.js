@@ -1,7 +1,12 @@
 /* popup.js */
+import { OPENAI_MODELS, GEMINI_MODELS } from "./models.js";
+
 const $ = id => document.getElementById(id);
 
 document.addEventListener('DOMContentLoaded', function() {
+    OPENAI_MODELS.forEach(m => $('openai-model').add(new Option(m.label, m.id)));
+    GEMINI_MODELS.forEach(m => $('gemini-model').add(new Option(m.label, m.id)));
+
     // Load saved settings
     chrome.storage.sync.get([
         'PROVIDER',
