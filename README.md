@@ -1,528 +1,115 @@
 # AIfix-it
 
-<div align="center">
+AIfix-it is a Chrome extension for rewriting selected text in place with OpenAI or Google Gemini. Highlight a passage in a draft, right-click, and choose a writing style. The extension replaces the selection with the model’s rewrite.
 
-### AI-powered browser extension for rewriting prompts and improving text instantly
+The extension asks the model to preserve what the writer is trying to do. For example, choosing **Professional** for “write to the principal asking for two days leave” might produce “Write to the principal to request two days of leave.” The result is still a request to write a letter. If you select an existing letter, the model edits that passage instead.
 
-Transform prompts, emails, messages, documentation, and everyday writing directly inside your browser using OpenAI GPT and Google Gemini.
+## Install and configure
 
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.5.1-green.svg)](https://github.com/git-tarik/AIfix-it)
-[![Chrome Extension](https://img.shields.io/badge/platform-Chrome%20Extension-blue?logo=googlechrome)](https://github.com/git-tarik/AIfix-it)
-[![AI Powered](https://img.shields.io/badge/AI-OpenAI%20%2B%20Gemini-orange)](https://github.com/git-tarik/AIfix-it)
+You need Chrome or a compatible Chromium browser, an internet connection, and an API key for one provider. The extension is free. Model access, quotas, and any API charges depend on your provider account.
 
-</div>
+1. Clone the repository.
 
----
+   ```bash
+   git clone https://github.com/git-tarik/AIfix-it.git
+   ```
 
-## Overview
+2. Open `chrome://extensions`, enable **Developer mode**, and click **Load unpacked**.
+3. Select the cloned `AIfix-it` folder containing `manifest.json`. Chrome loads the JavaScript files directly.
+4. Open **aifixit** from Chrome’s extensions menu. Under **Default Provider**, choose **OpenAI** or **Gemini**.
+5. In that provider’s section, select a model, paste your API key, and click **Save**. For a Gemini-only setup, choose **Gemini** and leave the OpenAI key blank.
 
-**AIfix-it** is a lightweight Chrome extension that helps users instantly rewrite and enhance text anywhere on the web.
+You can create a key in the [OpenAI dashboard](https://platform.openai.com/api-keys) or [Google AI Studio](https://aistudio.google.com/app/apikey).
 
-The extension integrates directly into webpages, editors, AI platforms, and form fields, allowing users to:
+## Rewrite a selection
 
-- Improve AI prompts
-- Rewrite text professionally
-- Expand or shorten content
-- Refine communication instantly
-- Switch between OpenAI and Gemini models
-- Work directly inside modern editors and websites
+Select the text you want to edit and choose an **aifixit** style from the right-click menu. For a first rewrite, try a sentence in a text field or an editable draft. Compatibility with rich-text and Monaco-based editors depends on how the host page exposes the selection.
 
-Whether you are writing prompts for AI tools, drafting emails, creating content, or polishing technical text, AIfix-it helps generate cleaner and more effective writing with a single click.
+| Style | When to use it |
+| --- | --- |
+| Detailed | Expand a terse passage using ideas already present. |
+| Concise | Cut repetition while keeping essential details. |
+| Professional | Refine grammar, structure, and tone for a formal audience. |
+| Human | Make stiff wording sound more natural and conversational. |
 
----
+The suggested shortcuts are `Ctrl+Shift+R` to open the popup and `Ctrl+M` to switch providers. Check or change the assignments at `chrome://extensions/shortcuts`. Switching providers uses the key and model saved for the newly selected provider.
 
-# Features
+## Model catalog
 
-## Smart AI-Powered Rewriting
+The popup and options page read the same list. The table shows each display name and the model ID sent to the API. When no model has been saved for a provider, the extension uses its first entry. [Model configuration](models.js)
 
-Rewrite selected text using multiple writing styles:
+| Provider | Model in settings | API model ID |
+| --- | --- | --- |
+| OpenAI | GPT-6.3 Astra | `gpt-6.3-astra` |
+| OpenAI | GPT-6.2 Sol | `gpt-6.2-sol` |
+| OpenAI | GPT-6.1 Terra | `gpt-6.1-terra` |
+| OpenAI | GPT-6 Luna | `gpt-6-luna` |
+| Google Gemini | Gemini Helium | `gemini-helium` |
+| Google Gemini | Gemini Hydrogen | `gemini-4-hydrogen` |
+| Google Gemini | Gemini 3.8 Flash | `gemini-3.8-flash` |
+| Google Gemini | Gemini 3.6 Flash | `gemini-3.6-flash` |
+| Google Gemini | Gemini 3.5 Flash-Lite | `gemini-3.5-flash-lite` |
+| Google Gemini | Gemini 3.1 Flash-Lite | `gemini-3.1-flash-lite` |
+| Google Gemini | Gemini 3 Flash Preview | `gemini-3-flash-preview` |
 
-| Style | Description |
-|---|---|
-| Elaborative | Expands ideas with more detail and clarity |
-| Concise | Compresses text into shorter, cleaner wording |
-| Professional | Improves tone, readability, and formality |
+## Data handling
 
-More writing modes and improvements are planned in future releases.
+When you choose a style, the extension sends the selected passage and rewrite instructions directly to the active provider using your key. The extension has no application server or analytics service.
 
----
+API keys, provider choice, and model selections are stored in `chrome.storage.sync`. When extension syncing is enabled, Chrome can sync those values, including the keys, across browsers signed in to your account. [Chrome storage documentation](https://developer.chrome.com/docs/extensions/reference/api/storage)
 
-## Multi-Provider AI Support
+## Architecture
 
-AIfix-it supports multiple AI providers and models.
+This sequence follows a **Professional** rewrite with Gemini selected. The background service worker handles the API request while the user can continue interacting with the page.
 
-### OpenAI Models
+```mermaid
+sequenceDiagram
+    participant User
+    participant Chrome
+    participant JS as JavaScript (background.js)
+    participant Gemini as Gemini API
 
-- GPT-4.1
-- GPT-4.1 Mini
-- GPT-4.1 Nano
-
-### Google Gemini Models
-
-- Gemini 2.5 Pro
-- Gemini 2.5 Flash
-- Gemini 2.5 Flash-Lite
-- Gemini 2.0 Flash
-- Gemini 2.0 Flash-Lite
-
-Users can switch providers instantly using keyboard shortcuts.
-
----
-
-## Works Across the Web
-
-The extension is designed to work with:
-
-- ChatGPT
-- Gemini AI Studio
-- Claude
-- Perplexity
-- Grok
-- Gmail
-- Notion
-- Google Docs
-- Monaco-based editors
-- Rich text editors
-- Textareas and standard input fields
-- Content-editable web applications
-
-AIfix-it automatically detects supported editable elements and replaces the selected content directly.
-
----
-
-## Monaco Editor Support
-
-Special handling is implemented for Monaco-based editors such as:
-
-- VS Code Web
-- GitHub Codespaces
-- CodePen
-- StackBlitz
-- Online IDEs
-
-This allows seamless text replacement even in advanced code editor environments.
-
----
-
-## Keyboard Shortcuts
-
-| Shortcut | Action |
-|---|---|
-| `Ctrl + Shift + R` | Open extension popup |
-| `Ctrl + M` | Switch AI provider |
-
----
-
-## Security & Privacy
-
-AIfix-it is designed with a privacy-first approach.
-
-### Security Features
-
-- Secure local API key storage
-- Sanitized input handling
-- Response validation and filtering
-- XSS protection mechanisms
-- Timeout handling for requests
-- Minimal Chrome extension permissions
-
-### Privacy Principles
-
-- No analytics tracking
-- No user data collection
-- No cloud storage by the extension
-- No logging of rewritten text
-- Direct communication with AI providers only
-
-Your API keys remain under your control.
-
----
-
-# Installation
-
-## Option 1 — Developer Installation
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/git-tarik/AIfix-it.git
-cd AIfix-it
+    User->>Chrome: Select text and choose Professional
+    Chrome->>JS: Dispatch the context menu click
+    JS->>Chrome: Read the selection and saved settings
+    Chrome-->>JS: Return text, provider, model, and key
+    JS->>JS: Call callGemini() and build rewrite instructions
+    JS->>Gemini: POST generateContent with instructions and selected text
+    Note over JS: callGemini() waits at await
+    Note over Chrome: The browser remains responsive
+    Gemini-->>JS: Return the model response
+    JS->>JS: Parse JSON and extract the rewritten text
+    JS->>Chrome: Insert the rewrite using executeScript()
+    Chrome-->>User: Show the replacement in the page
 ```
 
-### 2. Load the Extension in Chrome
+## Development
 
-1. Open Chrome
-2. Navigate to:
+AIfix-it uses plain JavaScript and Chrome Manifest V3. The unpacked extension declares version `0.5.0` in its manifest.
 
-```text
-chrome://extensions/
-```
+| File | Responsibility |
+| --- | --- |
+| [manifest.json](manifest.json) | Declares permissions, keyboard commands, the popup, and the background service worker. |
+| [background.js](background.js) | Registers the style menu, reads the selection, calls the provider, and inserts the rewrite. Both providers use the same rewrite instructions. |
+| [models.js](models.js) | Defines the model IDs, display names, and order for each provider. |
+| [popup.html](popup.html) and [popup.js](popup.js) | Provide quick access to provider, model, and API key settings. |
+| [options.html](options.html) and [options.js](options.js) | Expose the same preferences on the extension’s options page. |
+| [content.js](content.js) | Defines the in-page notification listener. |
 
-3. Enable **Developer Mode**
-4. Click **Load unpacked**
-5. Select the cloned `AIfix-it` folder
+After editing the extension, click **Reload** on its card at `chrome://extensions`. To check a model update, open the popup and options page, confirm the model appears in both, then save it and rewrite a short selection. To check a prompt change, try a question and a draft email. The rewritten question should still ask for information, and the email should retain its recipient and facts.
 
-### 3. Verify Installation
+## Contributing and support
 
-After installation:
+Fork the repository, create a branch, and open a pull request describing the change and how you tested it. For editor or provider issues, include the browser version, operating system, selected model, and steps to reproduce. Remove API keys from any console output you share.
 
-- The extension icon should appear in the Chrome toolbar
-- Right-clicking selected text should show AIfix-it options
+- [Project repository](https://github.com/git-tarik/AIfix-it)
+- [Report an issue](https://github.com/git-tarik/AIfix-it/issues)
+- [mdtarikanvar.cuj@gmail.com](mailto:mdtarikanvar.cuj@gmail.com)
 
----
+## Roadmap
 
-## Option 2 — Chrome Web Store
+Planned work includes a Chrome Web Store release, additional writing styles and providers, and broader editor and language support. Other areas of development include the settings interface, custom rewrite templates, user-defined prompts, and performance.
 
-Chrome Web Store release planned soon.
+## License
 
----
-
-# Configuration
-
-## OpenAI API Setup
-
-1. Visit the OpenAI API dashboard:
-
-```text
-https://platform.openai.com/api-keys
-```
-
-2. Generate an API key
-3. Copy the generated key
-
----
-
-## Gemini API Setup
-
-1. Visit Google AI Studio:
-
-```text
-https://aistudio.google.com/app/apikey
-```
-
-2. Create a Gemini API key
-3. Copy the generated key
-
----
-
-## Configure the Extension
-
-1. Open the extension popup
-2. Navigate to settings/options
-3. Select your preferred provider
-4. Paste API keys
-5. Choose default models
-6. Save configuration
-
----
-
-# Usage
-
-## Basic Workflow
-
-1. Select any text on a webpage
-2. Right-click the selected text
-3. Choose:
-
-```text
-AIfix-it → Writing Style
-```
-
-4. Wait for the AI-generated rewrite
-5. The selected text is replaced automatically
-
----
-
-## Example
-
-### Original
-
-```text
-The meeting was good and we discussed many things.
-```
-
-### Professional
-
-```text
-The meeting was productive, and several important topics were discussed.
-```
-
-### Concise
-
-```text
-Productive meeting with important discussions.
-```
-
-### Elaborative
-
-```text
-The meeting was highly productive, covering several important topics and generating meaningful discussion among participants.
-```
-
----
-
-# Architecture Overview
-
-## Core Files
-
-```text
-AIfix-it/
-│
-├── manifest.json        # Chrome extension configuration
-├── background.js        # Background service worker and AI request handling
-├── content.js           # DOM interaction and text replacement logic
-├── popup.html           # Popup interface
-├── popup.js             # Popup functionality
-├── options.html         # Settings interface
-├── options.js           # Settings management
-├── models.js            # AI model configuration and metadata
-├── SECURITY_FIXES.md    # Security improvements documentation
-├── README.md            # Project documentation
-└── LICENSE              # MIT License
-```
-
----
-
-# Supported AI Models
-
-## OpenAI
-
-| Model | Best For |
-|---|---|
-| GPT-4.1 | High-quality rewriting and advanced prompts |
-| GPT-4.1 Mini | Balanced speed and quality |
-| GPT-4.1 Nano | Lightweight and fast responses |
-
-### OpenAI Pricing Note
-
-OpenAI APIs require a paid API key. Usage is billed directly through OpenAI.
-
----
-
-## Google Gemini
-
-| Model | Recommended Use |
-|---|---|
-| Gemini 2.5 Pro | Advanced rewriting and reasoning |
-| Gemini 2.5 Flash | General purpose usage |
-| Gemini 2.5 Flash-Lite | Lightweight fast rewriting |
-| Gemini 2.0 Flash | Stable high-volume usage |
-| Gemini 2.0 Flash-Lite | Basic low-cost rewriting |
-
-### Recommended Free-Tier Model
-
-For users using free Gemini quotas:
-
-- **Gemini 2.5 Flash-Lite** is recommended for balanced performance
-- **Gemini 2.0 Flash-Lite** is useful for higher request limits
-
----
-
-# Technical Highlights
-
-## Intelligent Text Injection
-
-The extension intelligently detects editable elements and updates text while preserving:
-
-- Cursor position
-- Editor state
-- Input events
-- Website compatibility
-
----
-
-## DOM Compatibility
-
-Supports:
-
-- Textareas
-- Input fields
-- Content-editable elements
-- Rich text editors
-- Shadow DOM environments
-- Monaco editor instances
-
----
-
-## Request Safety
-
-Implemented protections include:
-
-- API request timeout handling
-- Invalid response filtering
-- Prompt sanitization
-- Safe DOM replacement
-- Error handling and fallback logic
-
----
-
-# Why Use AIfix-it?
-
-## Better AI Prompts
-
-Well-structured prompts usually produce better AI responses.
-
-AIfix-it helps improve prompt quality instantly before submission.
-
----
-
-## Faster Writing Workflow
-
-Instead of manually rewriting content multiple times, users can generate improved alternatives immediately.
-
----
-
-## Consistent Communication
-
-Maintain a professional and polished writing style across:
-
-- Emails
-- Documentation
-- AI prompts
-- Reports
-- Messages
-- Content writing
-
----
-
-## Learning Tool
-
-Users can observe how AI rewrites text and gradually improve their own writing patterns.
-
----
-
-# Contributing
-
-Contributions are welcome.
-
-## Contribution Steps
-
-```bash
-# Fork repository
-# Create feature branch
-git checkout -b feature/your-feature
-
-# Commit changes
-git commit -m "Add new feature"
-
-# Push branch
-git push origin feature/your-feature
-```
-
-Then create a Pull Request.
-
----
-
-## Development Guidelines
-
-- Follow existing coding conventions
-- Keep code modular and readable
-- Add comments for complex logic
-- Maintain browser compatibility
-- Test thoroughly before submitting changes
-- Follow secure coding practices
-
----
-
-# Reporting Issues
-
-If you encounter bugs or compatibility problems:
-
-- Open a GitHub issue
-- Include browser version
-- Include operating system details
-- Provide reproduction steps
-- Share console errors if available
-
-GitHub Issues:
-
-```text
-https://github.com/git-tarik/AIfix-it/issues
-```
-
----
-
-# License
-
-This project is licensed under the MIT License.
-
-See the `LICENSE` file for details.
-
----
-
-# Roadmap
-
-Planned improvements include:
-
-- Additional writing styles
-- More AI provider integrations
-- Better editor compatibility
-- Improved UI/UX
-- Multi-language rewriting
-- Custom rewrite templates
-- User-defined prompts
-- Better performance optimizations
-
----
-
-# Support
-
-## Contact
-
-- GitHub: https://github.com/git-tarik/AIfix-it
-- Email: mdtarikanvar.cuj@gmail.com
-
----
-
-# FAQ
-
-## Is the extension free?
-
-Yes. The extension itself is free.
-
-Users provide their own AI API keys.
-
----
-
-## Are API keys stored securely?
-
-Yes. API keys are stored locally in the browser.
-
----
-
-## Does the extension collect user data?
-
-No. AIfix-it does not collect analytics or user text.
-
----
-
-## Can I use both OpenAI and Gemini?
-
-Yes. Both providers can be configured and switched dynamically.
-
----
-
-## Does it work offline?
-
-No. Internet access is required for AI API communication.
-
----
-
-# System Requirements
-
-- Chrome or Chromium-based browser
-- Internet connection
-- Valid OpenAI or Gemini API key
-
----
-
-<div align="center">
-
-### Built to improve prompts, communication, and writing productivity
-
-If you found this project useful, consider starring the repository.
-
-⭐ https://github.com/git-tarik/AIfix-it
-
-</div>
+Copyright (c) 2025 Rohit Mahali. AIfix-it is distributed under the [MIT License](LICENSE).
