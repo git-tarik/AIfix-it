@@ -1,8 +1,6 @@
 # AIfix-it
 
-AIfix-it is a Chrome extension for rewriting selected text in place with OpenAI or Google Gemini. Highlight a passage in a draft, right-click, and choose a writing style. The extension replaces the selection with the model’s rewrite.
-
-The extension asks the model to preserve what the writer is trying to do. For example, choosing **Professional** for “write to the principal asking for two days leave” might produce “Write to the principal to request two days of leave.” The result is still a request to write a letter. If you select an existing letter, the model edits that passage instead.
+AIfix-it helps you rephrase text you’ve already written. Select a passage in Chrome, right-click, and choose **Human**, **Professional**, **Concise**, or **Detailed**. The extension uses your chosen OpenAI or Gemini model to rewrite the passage in place while keeping your meaning.
 
 ## Install and configure
 
@@ -25,12 +23,14 @@ You can create a key in the [OpenAI dashboard](https://platform.openai.com/api-k
 
 Select the text you want to edit and choose an **aifixit** style from the right-click menu. For a first rewrite, try a sentence in a text field or an editable draft. Compatibility with rich-text and Monaco-based editors depends on how the host page exposes the selection.
 
-| Style | When to use it |
-| --- | --- |
-| Detailed | Expand a terse passage using ideas already present. |
-| Concise | Cut repetition while keeping essential details. |
-| Professional | Refine grammar, structure, and tone for a formal audience. |
-| Human | Make stiff wording sound more natural and conversational. |
+Suppose your draft says, “Can you look over the report and send me your comments by Friday?” Each style offers a different way to phrase the same request.
+
+| Style | What changes | Example rewrite |
+| --- | --- | --- |
+| Human | Sounds natural and conversational | Could you take a look at the report and let me know what you think by Friday? |
+| Professional | Uses a more formal tone | Would you please review the report and send me your feedback by Friday? |
+| Concise | Uses fewer words | Please review the report and send feedback by Friday. |
+| Detailed | Makes the steps more explicit | Could you review the report and then send me your comments on it? Please send them by Friday. |
 
 The suggested shortcuts are `Ctrl+Shift+R` to open the popup and `Ctrl+M` to switch providers. Check or change the assignments at `chrome://extensions/shortcuts`. Switching providers uses the key and model saved for the newly selected provider.
 
@@ -96,7 +96,7 @@ AIfix-it uses plain JavaScript and Chrome Manifest V3. The unpacked extension de
 | [options.html](options.html) and [options.js](options.js) | Expose the same preferences on the extension’s options page. |
 | [content.js](content.js) | Defines the in-page notification listener. |
 
-After editing the extension, click **Reload** on its card at `chrome://extensions`. To check a model update, open the popup and options page, confirm the model appears in both, then save it and rewrite a short selection. To check a prompt change, try a question and a draft email. The rewritten question should still ask for information, and the email should retain its recipient and facts.
+After editing the extension, click **Reload** on its card at `chrome://extensions`. To check rewrite behavior, try each style on a fresh copy of the report request above. Compare the tone, length, and level of detail. Every version should still ask for a review and for feedback by Friday. After a model update, also confirm the model appears in both the popup and the options page.
 
 ## Contributing and support
 
