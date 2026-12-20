@@ -1,6 +1,6 @@
-# AIfix-it
+# AIfix-it — Rewrite messages, emails, and AI prompts in your browser
 
-AIfix-it helps you rephrase text you’ve already written. Select a passage in Chrome, right-click, and choose **Human**, **Professional**, **Concise**, or **Detailed**. The extension uses your chosen OpenAI or Gemini model to rewrite the passage in place while keeping your meaning.
+Select text in a WhatsApp Web message you’re composing, a Gmail draft, an AI chat prompt, or another supported text field in your browser. Right-click and choose **Human**, **Professional**, **Concise**, or **Detailed**. AIfix-it uses your chosen OpenAI or Gemini model to rephrase the selection in place while keeping your meaning.
 
 ## Install and configure
 
